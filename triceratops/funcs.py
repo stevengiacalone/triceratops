@@ -629,7 +629,9 @@ def query_TRILEGAL(RA: float, Dec: float, verbose: int = 1, verify_ssl: bool = T
             browser.open(url, timeout=60)
             browser.select_form(nr=0)
             browser["gal_coord"] = "2"
-            browser["eq_alpha"] = str(RA)
+            # TRILEGAL expects the equatorial RA in hours (the form labels
+            # eq_alpha "h"); the TIC coordinates passed in are in degrees.
+            browser["eq_alpha"] = str((RA / 15.0) % 24.0)
             browser["eq_delta"] = str(Dec)
             browser["field"] = "0.1"
             if version == "1.6":
