@@ -597,7 +597,7 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
     """
     # determine maximum physical separations based on angular
     # separation constraints and parallax
-    if np.isnan(plx):
+    if not plx > 0:
         plx = 0.1
     d = 1000/plx
     seps = d*seps
@@ -798,7 +798,7 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
     """
     # determine maximum physical separations based on angular
     # separation constraints and parallax
-    if np.isnan(plx):
+    if not plx > 0:
         plx = 0.1
     d = 1000/plx
     seps = d*seps
