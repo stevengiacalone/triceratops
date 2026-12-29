@@ -37,3 +37,14 @@ def test_target_too_faint_to_host_the_signal():
     assert set(tgt.probs["ID"][:15]) == {1}
     assert set(tgt.probs["ID"][15:]) == {2}
     assert tgt.FPP > 0.99 and tgt.NFPP > 0.99
+
+
+def test_missing_target_parameters_flagged():
+    tgt = _target([10.0, 12.0], plx=np.nan)
+    time = np.linspace(-0.1, 0.1, 30)
+    tgt.calc_depths(0.001)
+    with pytest.warns(RuntimeWarning):
+        tgt.calc_probs(
+            time, np.ones(30), 1e-3, 3.0, N=1000, parallel=True, verbose=0
+            )
+    assert tgt.FPP_degenerate

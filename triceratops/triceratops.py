@@ -999,6 +999,9 @@ class target:
                         + "Teff (in K), and plx (in mas) "
                         + "are provided in the .stars dataframe."
                         )
+                    # no scenario was evaluated: flag the result as
+                    # degenerate below
+                    lnZ[:] = np.nan
                     break
 
                 else:
@@ -1652,9 +1655,9 @@ class target:
         relative_probs, _norm_status = _normalize_probabilities(lnZ)
         if _norm_status == 'anomaly':
             warnings.warn(
-                "Unexpected NaN or +inf in scenario log-evidences. This "
-                "indicates a numerical anomaly unrelated to geometric "
-                "exclusions. Inspect self.lnZ for diagnostics.",
+                "NaN or +inf in scenario log-evidences. This indicates "
+                "missing stellar parameters or a numerical anomaly "
+                "unrelated to geometric exclusions. Inspect self.lnZ for diagnostics.",
                 RuntimeWarning,
                 stacklevel=2,
             )
