@@ -65,7 +65,7 @@ def lnZ_TTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -202,7 +202,7 @@ def lnZ_TEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -423,7 +423,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -464,7 +464,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -638,7 +638,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -682,7 +682,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -929,7 +929,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -946,7 +946,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -1153,7 +1153,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1174,7 +1174,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))   
 
@@ -1218,7 +1218,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
     rounded_loggs_comp[rounded_loggs_comp > 5.0] = 5.0
     rounded_Teffs_comp = np.round(Teffs_comp/250) * 250
     rounded_Teffs_comp[rounded_Teffs_comp < 3500] = 3500
-    rounded_Teffs_comp[rounded_Teffs_comp > 13000] = 13000
+    rounded_Teffs_comp[rounded_Teffs_comp > 10000] = 10000
     u1s_comp, u2s_comp = np.zeros(N), np.zeros(N)
     for i, (comp_Teff, comp_logg) in enumerate(
             zip(rounded_Teffs_comp, rounded_loggs_comp)
@@ -1466,7 +1466,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1511,7 +1511,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
     fluxratios_comp = 10**(delta_mags/2.5) / (1 + 10**(delta_mags/2.5))
     N_comp = Tmags_comp.shape[0]
     # draw random sample of background stars
-    idxs = np.random.randint(0, N_comp-1, N)
+    idxs = np.random.randint(0, N_comp, N)
 
     # calculate priors for companions
     if contrast_curve_file is None:
@@ -1667,7 +1667,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1728,7 +1728,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
     fluxratios_comp = 10**(delta_mags/2.5) / (1 + 10**(delta_mags/2.5))
     N_comp = Tmags_comp.shape[0]
     # draw random sample of background stars
-    idxs = np.random.randint(0, N_comp-1, N)
+    idxs = np.random.randint(0, N_comp, N)
 
     # calculate priors for companions
     if contrast_curve_file is None:
@@ -1942,7 +1942,7 @@ def lnZ_BTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2149,7 +2149,7 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2472,7 +2472,7 @@ def lnZ_NTP_unknown(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2662,7 +2662,7 @@ def lnZ_NEB_unknown(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2940,7 +2940,7 @@ def lnZ_NTP_evolved(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -3078,7 +3078,7 @@ def lnZ_NEB_evolved(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )

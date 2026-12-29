@@ -167,6 +167,7 @@ class target:
         TESS_images = []
         col0s, row0s = [], []
         pix_coords = []
+        used_sectors = []
         Tmag = stars["Tmag"].values
         ra = stars["ra"].values
         dec = stars["dec"].values
@@ -185,7 +186,7 @@ class target:
                     wcs = WCS(hdu)
                     n_cols_before = 0
                     n_rows_before = 0
-                    TESS_images.append(np.nanmean(cutout_table["FLUX"], axis=0))
+                    image = np.nanmean(cutout_table["FLUX"], axis=0)
                     col0 = cutout_hdu[1].header["1CRV4P"]
                     row0 = cutout_hdu[1].header["2CRV4P"]
                 elif mission == "Kepler":
@@ -210,7 +211,6 @@ class target:
                     image = np.pad(
                         image, npad, mode='constant', constant_values=(np.nan)
                         )
-                    TESS_images.append(image)
                     col0 = tpf[0].hdu[1].header["1CRV4P"] - n_cols_before
                     row0 = tpf[0].hdu[1].header["2CRV4P"] - n_rows_before
                 elif mission == "K2":
@@ -235,13 +235,14 @@ class target:
                     image = np.pad(
                         image, npad, mode='constant', constant_values=(np.nan)
                         )
-                    TESS_images.append(image)
                     col0 = tpf[0].hdu[1].header["1CRV4P"] - n_cols_before
                     row0 = tpf[0].hdu[1].header["2CRV4P"] - n_rows_before
             except Exception as e:
                 print(f"Sector {sector} raised exception. Ignoring for validation.")
                 print(traceback.format_exc())
                 continue
+            used_sectors.append(sector)
+            TESS_images.append(image)
             col0s.append(col0)
             row0s.append(row0)
 
@@ -286,6 +287,9 @@ class target:
         self.stars = stars
         if estimate_missing_params:
             self.estimate_stellar_params()
+        # sectors without images are ignored; keep .sectors aligned with the
+        # per-sector lists below
+        self.sectors = np.array(used_sectors)
         self.TESS_images = TESS_images
         self.col0s = col0s
         self.row0s = row0s
@@ -415,7 +419,10 @@ class target:
         if np.isscalar(drop_stars):
             drop_stars = [drop_stars]
         drop_stars = [str(s) for s in drop_stars]
-        self.stars = self.stars[~self.stars["ID"].isin(drop_stars)]
+        keep = ~self.stars["ID"].isin(drop_stars).values
+        self.stars = self.stars[keep]
+        # keep the pixel coordinates aligned with the .stars dataframe
+        self.pix_coords = [pix_coord[keep] for pix_coord in self.pix_coords]
         return
 
     def remove_nearby_stars(self):
@@ -760,6 +767,14 @@ class target:
                         )
                     ]).T
                 all_ap_pixels.append(this_ap)
+        if len(all_ap_pixels) != len(self.pix_coords):
+            raise ValueError(
+                "all_ap_pixels has {0} apertures, but images are available "
+                "for {1} sector(s): {2}.".format(
+                    len(all_ap_pixels), len(self.pix_coords),
+                    list(self.sectors)
+                    )
+                )
         # for each aperture, calculate contribution due to each star
         rel_flux_per_aperture = np.zeros([
             len(all_ap_pixels),
@@ -921,7 +936,10 @@ class target:
         # construct a new dataframe that gives the values of lnL, best
         # fit parameters, lnprior, and relative probability of
         # each scenario considered
-        filtered_stars = self.stars[self.stars["tdepth"] > 0]
+        # (the target itself, in the first row, is always kept)
+        keep = self.stars["tdepth"].values > 0
+        keep[0] = True
+        filtered_stars = self.stars[keep]
         N_scenarios = 3*len(filtered_stars) + 12
         targets = np.zeros(N_scenarios, dtype=np.dtype("i8"))
         star_num = np.zeros(N_scenarios, dtype=np.dtype("i8"))
@@ -996,6 +1014,9 @@ class target:
                         + "Teff (in K), and plx (in mas) "
                         + "are provided in the .stars dataframe."
                         )
+                    # no scenario was evaluated: flag the result as
+                    # degenerate below
+                    lnZ[:] = np.nan
                     break
 
                 else:
@@ -1649,9 +1670,9 @@ class target:
         relative_probs, _norm_status = _normalize_probabilities(lnZ)
         if _norm_status == 'anomaly':
             warnings.warn(
-                "Unexpected NaN or +inf in scenario log-evidences. This "
-                "indicates a numerical anomaly unrelated to geometric "
-                "exclusions. Inspect self.lnZ for diagnostics.",
+                "NaN or +inf in scenario log-evidences. This indicates "
+                "missing stellar parameters or a numerical anomaly "
+                "unrelated to geometric exclusions. Inspect self.lnZ for diagnostics.",
                 RuntimeWarning,
                 stacklevel=2,
             )

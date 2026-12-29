@@ -140,6 +140,28 @@ def flux_relation(Masses: np.array, filt: str = "TESS"):
         fluxes = 10**flux_spline_H(Masses)
     if filt == "K":
         fluxes = 10**flux_spline_K(Masses)
+    # the cubic splines diverge above their last node: continue with the
+    # slope of the Mamajek dwarf sequence instead
+    M_max = {"J": Mass_nodes_J, "H": Mass_nodes_H, "K": Mass_nodes_K}.get(
+        filt, Mass_nodes)[-1]
+    high = Masses > M_max
+    if np.any(high):
+        spline = {"J": flux_spline_J, "H": flux_spline_H,
+                  "K": flux_spline_K}.get(filt, flux_spline)
+        if filt == "H":
+            abs_mag = mamajek_column("M_J") - mamajek_column("JH")
+        else:
+            abs_mag = mamajek_column(
+                {"J": "M_J", "K": "M_Ks"}.get(filt, "M_G")
+                )
+        seq_mass = mamajek_column("Msun")
+        good = np.isfinite(seq_mass) & np.isfinite(abs_mag)
+        order = np.argsort(seq_mass[good])
+        mags = np.interp(
+            np.append(M_max, Masses[high]),
+            seq_mass[good][order], abs_mag[good][order]
+            )
+        fluxes[high] = 10**(spline(M_max) + 0.4*(mags[0] - mags[1:]))
     return fluxes
 
 
@@ -691,7 +713,7 @@ def save_trilegal(output_url, ID: int):
                 sleep(10)
             elif last.values[0, 0] == "#TRILEGAL normally terminated":
                 break
-        df = read_csv(output_url, delim_whitespace=True)
+        df = read_csv(output_url, sep=r"\s+")
         fname = str(ID) + "_TRILEGAL.csv"
         df.to_csv(fname)
         return fname

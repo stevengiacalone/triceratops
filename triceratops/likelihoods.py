@@ -356,7 +356,7 @@ def simulate_TP_transit_p(time: np.ndarray, R_p: np.ndarray,
     pvp = np.array([k, t0, P_orb, a, inc, ecc, w]).T
     ldc = np.array([u1, u2]).T
     tm.set_data(time, exptimes=exptime, nsamples=nsamples)
-    flux = tm.evaluate_pv(pvp=pvp, ldc=ldc)
+    flux = np.atleast_2d(tm.evaluate_pv(pvp=pvp, ldc=ldc))
     # step 2: adjust the light curve to account for flux dilution
     # from non-host star
     if companion_is_host:
@@ -422,14 +422,14 @@ def simulate_EB_transit_p(time: np.ndarray, R_EB: np.ndarray,
     pvp = np.array([k, t0, P_orb, a, inc, ecc, w]).T
     ldc = np.array([u1, u2]).T
     tm.set_data(time, exptimes=exptime, nsamples=nsamples)
-    flux = tm.evaluate_pv(pvp=pvp, ldc=ldc)
+    flux = np.atleast_2d(tm.evaluate_pv(pvp=pvp, ldc=ldc))
     # calculate secondary eclipse depth
     k = R_s/R_EB
     k[(k - 1.0) < 1e-6] *= 0.999
     w = (90-argp+180)*(pi/180.)
     pvp = np.array([k, t0, P_orb, a, inc, ecc, w]).T
     tm_sec.set_data(np.linspace(-0.05,0.05,25))
-    sec_flux = tm_sec.evaluate_pv(pvp=pvp, ldc=ldc)
+    sec_flux = np.atleast_2d(tm_sec.evaluate_pv(pvp=pvp, ldc=ldc))
     sec_flux = np.min(sec_flux, axis=1)
     sec_flux = sec_flux.reshape(sec_flux.shape[0], 1)
     # step 2: adjust the light curve to account for flux dilution
