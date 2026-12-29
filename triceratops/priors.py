@@ -639,16 +639,12 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
             alpha*dlogP*(np.log10(max_Porbs) - 3.4)
             + f2*(np.log10(max_Porbs) - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (
-                0.238095*np.log10(max_Porbs)**2
-                - 0.952381*np.log10(max_Porbs)
-                + 0.485714
-                )
+            * (np.log10(max_Porbs) - 3.4)**2 / 4.2
             )
         t4 = (
             alpha*dlogP*(5.5 - 3.4) + f2*(5.5 - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (0.238095*5.5**2 - 0.952381*5.5 + 0.485714)
+            * (5.5 - 3.4)**2 / 4.2
             )
         t5_partial = (
             f3*(3.33333 - 17.3566*np.exp(-0.3*np.log10(max_Porbs)))
@@ -727,16 +723,13 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
             alpha*dlogP*(np.log10(max_Porbs) - 3.4)
             + f2*(np.log10(max_Porbs) - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (
-                0.238095*np.log10(max_Porbs)**2
-                - 0.952381*np.log10(max_Porbs) + 0.485714
-                )
+            * (np.log10(max_Porbs) - 3.4)**2 / 4.2
             )
         t4 = (
             alpha*dlogP*(5.5 - 3.4)
             + f2*(5.5 - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (0.238095*5.5**2 - 0.952381*5.5 + 0.485714)
+            * (5.5 - 3.4)**2 / 4.2
             )
         t5_partial = (
             f3*(3.33333 - 17.3566*np.exp(-0.3*np.log10(max_Porbs)))
@@ -840,16 +833,12 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
             alpha*dlogP*(np.log10(max_Porbs) - 3.4)
             + f2*(np.log10(max_Porbs) - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (
-                0.238095*np.log10(max_Porbs)**2
-                - 0.952381*np.log10(max_Porbs)
-                + 0.485714
-                )
+            * (np.log10(max_Porbs) - 3.4)**2 / 4.2
             )
         t4 = (
             alpha*dlogP*(5.5 - 3.4) + f2*(5.5 - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (0.238095*5.5**2 - 0.952381*5.5 + 0.485714)
+            * (5.5 - 3.4)**2 / 4.2
             )
         t5_partial = (
             f3*(3.33333 - 17.3566*np.exp(-0.3*np.log10(max_Porbs)))
@@ -928,16 +917,13 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
             alpha*dlogP*(np.log10(max_Porbs) - 3.4)
             + f2*(np.log10(max_Porbs) - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (
-                0.238095*np.log10(max_Porbs)**2
-                - 0.952381*np.log10(max_Porbs) + 0.485714
-                )
+            * (np.log10(max_Porbs) - 3.4)**2 / 4.2
             )
         t4 = (
             alpha*dlogP*(5.5 - 3.4)
             + f2*(5.5 - 3.4)
             + (f3 - f2 - alpha*dlogP)
-            * (0.238095*5.5**2 - 0.952381*5.5 + 0.485714)
+            * (5.5 - 3.4)**2 / 4.2
             )
         t5_partial = (
             f3*(3.33333 - 17.3566*np.exp(-0.3*np.log10(max_Porbs)))
