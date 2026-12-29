@@ -921,7 +921,10 @@ class target:
         # construct a new dataframe that gives the values of lnL, best
         # fit parameters, lnprior, and relative probability of
         # each scenario considered
-        filtered_stars = self.stars[self.stars["tdepth"] > 0]
+        # (the target itself, in the first row, is always kept)
+        keep = self.stars["tdepth"].values > 0
+        keep[0] = True
+        filtered_stars = self.stars[keep]
         N_scenarios = 3*len(filtered_stars) + 12
         targets = np.zeros(N_scenarios, dtype=np.dtype("i8"))
         star_num = np.zeros(N_scenarios, dtype=np.dtype("i8"))
