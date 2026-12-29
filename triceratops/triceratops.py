@@ -167,6 +167,7 @@ class target:
         TESS_images = []
         col0s, row0s = [], []
         pix_coords = []
+        used_sectors = []
         Tmag = stars["Tmag"].values
         ra = stars["ra"].values
         dec = stars["dec"].values
@@ -185,7 +186,7 @@ class target:
                     wcs = WCS(hdu)
                     n_cols_before = 0
                     n_rows_before = 0
-                    TESS_images.append(np.nanmean(cutout_table["FLUX"], axis=0))
+                    image = np.nanmean(cutout_table["FLUX"], axis=0)
                     col0 = cutout_hdu[1].header["1CRV4P"]
                     row0 = cutout_hdu[1].header["2CRV4P"]
                 elif mission == "Kepler":
@@ -210,7 +211,6 @@ class target:
                     image = np.pad(
                         image, npad, mode='constant', constant_values=(np.nan)
                         )
-                    TESS_images.append(image)
                     col0 = tpf[0].hdu[1].header["1CRV4P"] - n_cols_before
                     row0 = tpf[0].hdu[1].header["2CRV4P"] - n_rows_before
                 elif mission == "K2":
@@ -235,13 +235,14 @@ class target:
                     image = np.pad(
                         image, npad, mode='constant', constant_values=(np.nan)
                         )
-                    TESS_images.append(image)
                     col0 = tpf[0].hdu[1].header["1CRV4P"] - n_cols_before
                     row0 = tpf[0].hdu[1].header["2CRV4P"] - n_rows_before
             except Exception as e:
                 print(f"Sector {sector} raised exception. Ignoring for validation.")
                 print(traceback.format_exc())
                 continue
+            used_sectors.append(sector)
+            TESS_images.append(image)
             col0s.append(col0)
             row0s.append(row0)
 
@@ -286,6 +287,9 @@ class target:
         self.stars = stars
         if estimate_missing_params:
             self.estimate_stellar_params()
+        # sectors without images are ignored; keep .sectors aligned with the
+        # per-sector lists below
+        self.sectors = np.array(used_sectors)
         self.TESS_images = TESS_images
         self.col0s = col0s
         self.row0s = row0s
@@ -763,6 +767,14 @@ class target:
                         )
                     ]).T
                 all_ap_pixels.append(this_ap)
+        if len(all_ap_pixels) != len(self.pix_coords):
+            raise ValueError(
+                "all_ap_pixels has {0} apertures, but images are available "
+                "for {1} sector(s): {2}.".format(
+                    len(all_ap_pixels), len(self.pix_coords),
+                    list(self.sectors)
+                    )
+                )
         # for each aperture, calculate contribution due to each star
         rel_flux_per_aperture = np.zeros([
             len(all_ap_pixels),
