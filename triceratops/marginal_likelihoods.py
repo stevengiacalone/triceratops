@@ -1519,9 +1519,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -1736,9 +1734,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -1998,9 +1994,7 @@ def lnZ_BTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -2233,9 +2227,7 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             (fluxratios_comp[idxs]/(1-fluxratios_comp[idxs]))
             + (fluxratios/(1-fluxratios))
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:

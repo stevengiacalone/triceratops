@@ -998,5 +998,6 @@ def lnprior_background(N_comp: int, seps: np.array):
         lnprior_bg (float): The log probability of there being
                             a background star.
     """
-    lnprior_bg = np.log((N_comp/0.1) * (1/3600)**2 * seps**2)
+    # stellar density [deg^-2] times the area of the circle of radius seps
+    lnprior_bg = np.log((N_comp/0.1) * pi * (seps/3600)**2)
     return lnprior_bg
