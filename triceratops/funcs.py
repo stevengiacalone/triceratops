@@ -496,6 +496,11 @@ def Gauss2D(x, y, mu_x, mu_y, sigma, A):
     return A/(2*np.pi*sigma**2)*np.exp(-exponent)
 
 
+# separation [arcsec] beyond which companions are assumed to be resolved
+# without high-resolution imaging (Brown et al. 2018)
+unresolved_sep = 2.2
+
+
 def file_to_contrast_curve(contrast_curve_file: str):
     """
     Obtains arrays of contrast and separation from a
@@ -530,7 +535,19 @@ def separation_at_contrast(delta_mags: np.array,
         sep (numpy array): Separation beyond which we can rule out
                            the simulated companion (arcsec).
     """
-    sep = np.interp(delta_mags, contrasts, separations)
+    order = np.argsort(separations)
+    separations = np.asarray(separations, dtype=float)[order]
+    # contrast that is reached at this and at all larger separations;
+    # measured curves are not monotonic, but np.interp needs them to be
+    contrasts = np.minimum.accumulate(
+        np.asarray(contrasts, dtype=float)[order][::-1]
+        )[::-1]
+    # companions fainter than the deepest contrast are not ruled out by the
+    # curve at any separation: use the limit adopted without a curve
+    sep = np.interp(
+        delta_mags, contrasts, separations,
+        right=max(separations[-1], unresolved_sep)
+        )
     return sep
 
 
@@ -721,7 +738,7 @@ def gaia_to_Tmag(G, BP, RP):
 
 def query_gaia_background(RA: float, Dec: float, ID: int,
                           field: float = 0.1, mag_limit: float = 21.0,
-                          verbose: int = 1):
+                          verbose: int = 1, Tmag: float = None):
     """
     Queries Gaia DR3 for the field-star population toward (RA, Dec), for
     use in the blended-star scenarios (DTP/DEB/BTP/BEB and their twins)
@@ -733,7 +750,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     magnitudes from the main-sequence (dwarf) sequence of Pecaut &
     Mamajek (2013); metallicity is assumed solar. The TESS magnitude is
     from the Stassun et al. (2019) G-T relation, and J/H/Ks apparent
-    magnitudes from the dwarf sequence at the star's Teff and distance.
+    magnitudes from G and the dwarf-sequence colours at the star's Teff.
 
     Args:
         RA, Dec (float): Target coordinates [deg].
@@ -741,6 +758,8 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
         field (float): Solid angle of the queried field [deg^2].
         mag_limit (float): Faint Gaia G magnitude limit.
         verbose (int): 1 to print progress, 0 to print nothing.
+        Tmag (float): TESS magnitude of the target. If given, the Gaia
+            source that is the target itself is left out.
     Returns:
         fname (str or None): Path to a CSV with the columns that
             trilegal_results() reads (Mact, logg, logTe, [M/H], TESS,
@@ -752,7 +771,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     radius = np.sqrt(field/pi)  # deg; circle with area `field`
     adql = (
         "SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag, "
-        "parallax, parallax_over_error "
+        "ra, dec, pmra, pmdec "
         "FROM gaiadr3.gaia_source "
         "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
         "CIRCLE('ICRS', {0}, {1}, {2})) "
@@ -783,9 +802,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     Gmag = np.asarray(tbl["phot_g_mean_mag"], dtype=float)
     BPmag = np.asarray(tbl["phot_bp_mean_mag"], dtype=float)
     RPmag = np.asarray(tbl["phot_rp_mean_mag"], dtype=float)
-    plx = np.asarray(tbl["parallax"], dtype=float)
-    plx_snr = np.asarray(tbl["parallax_over_error"], dtype=float)
-    Tmag = gaia_to_Tmag(Gmag, BPmag, RPmag)
+    gaia_Tmag = gaia_to_Tmag(Gmag, BPmag, RPmag)
 
     # sorted (x, y) tables from the dwarf sequence for vectorized interp
     def seq_table(xcol, ycol):
@@ -813,18 +830,34 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     JH = np.interp(Teff, tx, ty)
 
     logg = np.log10(G*(mass*Msun)/(rad*Rsun)**2)
-    # distance modulus: parallax when reliable, else photometric (G - M_G)
-    use_plx = np.isfinite(plx) & (plx > 0.0) & (plx_snr > 5.0)
-    dmod = np.where(
-        use_plx,
-        5.0*np.log10(1000.0/np.where(plx > 0.0, plx, np.nan)) - 5.0,
-        Gmag - M_G
-        )
+    # photometric distance modulus. It is only used to turn the observed G
+    # magnitude into J, H, and Ks, so it must cancel in G: with a parallax
+    # distance the apparent magnitudes of giants (treated as dwarfs here)
+    # would be too faint by many magnitudes
+    dmod = Gmag - M_G
 
     good = np.isfinite(Teff) & np.isfinite(mass) & np.isfinite(dmod)
+    if Tmag is not None:
+        # the target is also a Gaia source: identify it by position (moved
+        # from epoch 2016.0 to the J2000 epoch of the TIC) and brightness
+        pmra = np.nan_to_num(
+            np.asarray(np.ma.filled(tbl["pmra"], np.nan), dtype=float)
+            )
+        pmdec = np.nan_to_num(
+            np.asarray(np.ma.filled(tbl["pmdec"], np.nan), dtype=float)
+            )
+        ra_vals = np.asarray(np.ma.filled(tbl["ra"], np.nan), dtype=float)
+        dec_vals = np.asarray(np.ma.filled(tbl["dec"], np.nan), dtype=float)
+        dra = (ra_vals - RA + 180) % 360 - 180
+        dx = dra*np.cos(Dec*pi/180)*3600 - 16.0*pmra/1000
+        dy = (dec_vals - Dec)*3600 - 16.0*pmdec/1000
+        sep = np.hypot(dx, dy)
+        sep[~(np.abs(gaia_Tmag - Tmag) < 1.0)] = np.inf
+        if np.min(sep) < 3.0:
+            good[np.argmin(sep)] = False
     rows = np.column_stack([
         mass[good], logg[good], np.log10(Teff[good]),
-        np.zeros(np.sum(good)), Tmag[good],
+        np.zeros(np.sum(good)), gaia_Tmag[good],
         (M_J + dmod)[good], (M_J - JH + dmod)[good], (M_Ks + dmod)[good],
         ])
 
