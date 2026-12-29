@@ -35,7 +35,7 @@ _EXPECTED_SEP = np.interp(_DELTA_MAGS, _CONTRASTS, _SEPS)[0]  # 0.75
 _LIM_SEPS = separation_at_contrast(_DELTA_MAGS, _SEPS, _CONTRASTS)
 
 # The prior argument (before taking the log)
-_PRIOR_ARG = (_N_COMP / 0.1) * (1 / 3600) ** 2 * _EXPECTED_SEP ** 2
+_PRIOR_ARG = (_N_COMP / 0.1) * np.pi * (1 / 3600) ** 2 * _EXPECTED_SEP ** 2
 
 
 class TestLnpriorBackgroundUsesNaturalLog:
@@ -58,14 +58,14 @@ class TestInlinePriorConstant:
     """Verify the inline prior used when no contrast curve is provided.
 
     In marginal_likelihoods.py, the no-contrast-curve path computes:
-        np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
+        np.log((N_comp/0.1) * pi * (2.2/3600)**2)
     where 2.2 arcsec is the default separation.
     """
 
     def test_inline_prior_is_natural_log(self) -> None:
         N_comp = 100
         default_sep = 2.2  # arcsec
-        arg = (N_comp / 0.1) * (1 / 3600) ** 2 * default_sep ** 2
+        arg = (N_comp / 0.1) * np.pi * (1 / 3600) ** 2 * default_sep ** 2
         # This is what the fixed code computes
         fixed_value = np.log(arg)
         # This is what the buggy code computed
@@ -110,7 +110,7 @@ class TestMathematicalRelationship:
     def test_inline_prior_deflation_factor(self) -> None:
         """Same relationship holds for the inline constant (2.2 arcsec)."""
         N_comp = 100
-        arg = (N_comp / 0.1) * (1 / 3600) ** 2 * 2.2 ** 2
+        arg = (N_comp / 0.1) * np.pi * (1 / 3600) ** 2 * 2.2 ** 2
         old_buggy = np.log10(arg)
         new_correct = np.log(arg)
         assert old_buggy * np.log(10) == pytest.approx(
@@ -121,7 +121,7 @@ class TestMathematicalRelationship:
         """The ln(10) relationship holds regardless of N_comp."""
         for N_comp in [1, 10, 50, 100, 500, 1000]:
             result = lnprior_background(N_comp, _LIM_SEPS)
-            arg = (N_comp / 0.1) * (1 / 3600) ** 2 * _EXPECTED_SEP ** 2
+            arg = (N_comp / 0.1) * np.pi * (1 / 3600) ** 2 * _EXPECTED_SEP ** 2
             expected = np.log(arg)
             assert result[0] == pytest.approx(expected, rel=1e-12), (
                 f"Failed for N_comp={N_comp}"

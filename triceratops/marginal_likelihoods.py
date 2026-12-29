@@ -487,7 +487,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
                 fluxratios_comp/(1-fluxratios_comp)
                 )
             lnprior_companion = lnprior_bound_TP(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -512,7 +512,9 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_TP(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_TP(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -716,7 +718,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
                 fluxratios_comp/(1-fluxratios_comp)
                 )
             lnprior_companion = lnprior_bound_EB(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -741,7 +743,9 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_EB(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_EB(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -1004,7 +1008,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
             # use TESS/Vis band flux ratios
             delta_mags = 2.5*np.log10(fluxratios_comp/(1-fluxratios_comp))
             lnprior_companion = lnprior_bound_TP(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -1029,7 +1033,9 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_TP(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_TP(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -1244,7 +1250,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
                 + (fluxratios/(1-fluxratios))
                 )
             lnprior_companion = lnprior_bound_EB(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -1275,7 +1281,9 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_EB(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_EB(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -1519,9 +1527,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -1736,9 +1742,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -1998,9 +2002,7 @@ def lnZ_BTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         delta_mags = 2.5*np.log10(
             fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -2219,19 +2221,13 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         masses, radii_comp[idxs], Teffs_comp[idxs]
         )
     # calculate EB flux ratios in the TESS band
-    fluxratios_comp_bound = (
-        flux_relation(masses_comp[idxs])
-        / (
-            flux_relation(masses_comp[idxs])
-            + flux_relation(np.array([M_s]))
-            )
+    # (F_EB/F_target = F_comp/F_target * F_EB/F_comp; both members of the
+    # background binary are at the same distance)
+    EB_to_target = (
+        fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
+        * flux_relation(masses)/flux_relation(masses_comp[idxs])
         )
-    distance_correction = fluxratios_comp[idxs]/fluxratios_comp_bound
-    fluxratios = (
-        flux_relation(masses)
-        / (flux_relation(masses) + flux_relation(np.array([M_s])))
-        * distance_correction
-        )
+    fluxratios = EB_to_target/(1 + EB_to_target)
     # calculate priors for companions
     if contrast_curve_file is None:
         # use TESS/Vis band flux ratios
@@ -2239,9 +2235,7 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             (fluxratios_comp[idxs]/(1-fluxratios_comp[idxs]))
             + (fluxratios/(1-fluxratios))
             )
-        lnprior_companion = np.full(
-            N, np.log((N_comp/0.1) * (1/3600)**2 * 2.2**2)
-            )
+        lnprior_companion = lnprior_background(N_comp, np.full(N, 2.2))
         lnprior_companion[lnprior_companion > 0.0] = 0.0
         lnprior_companion[delta_mags > 0.0] = -np.inf
     else:
@@ -2260,22 +2254,12 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             fluxratios_comp_cc = fluxratios_comp_by_filt.get(
                 cc_filt, fluxratios_comp
                 )[idxs]
-            fluxratios_comp_bound_cc = (
-                flux_relation(masses_comp[idxs], cc_filt)
-                / (
-                    flux_relation(masses_comp[idxs], cc_filt)
-                    + flux_relation(np.array([M_s]), cc_filt)
-                    )
+            EB_to_target_cc = (
+                fluxratios_comp_cc/(1-fluxratios_comp_cc)
+                * flux_relation(masses, cc_filt)
+                / flux_relation(masses_comp[idxs], cc_filt)
                 )
-            distance_correction_cc = (
-                fluxratios_comp_cc/fluxratios_comp_bound_cc
-                )
-            fluxratios_cc = (
-                flux_relation(masses, cc_filt)
-                / (flux_relation(masses, cc_filt)
-                    + flux_relation(np.array([M_s]), cc_filt))
-                * distance_correction_cc
-                )
+            fluxratios_cc = EB_to_target_cc/(1 + EB_to_target_cc)
             delta_mags_list.append(
                 2.5*np.log10(
                     (fluxratios_comp_cc/(1-fluxratios_comp_cc))
