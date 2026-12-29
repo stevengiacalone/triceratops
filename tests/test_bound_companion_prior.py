@@ -44,6 +44,33 @@ def test_segment_boundary_at_3p4_returns_finite():
     assert np.isfinite(val)
 
 
+@pytest.mark.parametrize("func, logP_min",
+                         [(lnprior_bound_TP, 3.4), (lnprior_bound_EB, 1.0)])
+@pytest.mark.parametrize("M_s", [0.3, 0.8, 1.0, 1.5])
+@pytest.mark.parametrize("sep", [0.2, 0.5, 2.2])
+def test_matches_moe_distefano(func, logP_min, M_s, sep):
+    M_comp = 0.5*M_s
+    a = 50*sep*u.au  # 20 mas parallax
+    P = np.sqrt(4*np.pi**2*a**3/(const.G*(M_s + M_comp)*const.M_sun))
+    expected = _frequency(logP_min, np.log10(P.to(u.day).value), M_s)
+    got = np.exp(
+        func(M_s, 20.0, np.array([sep]), np.array([M_comp]))
+        )[0]
+    assert np.isclose(got, expected, rtol=2e-3)
+
+
+@pytest.mark.parametrize("func, logP_min",
+                         [(lnprior_bound_TP, 3.4), (lnprior_bound_EB, 1.0)])
+@pytest.mark.parametrize("M_s", [0.3, 0.8])
+def test_low_mass_primary_uses_actual_mass_in_kepler_law(func, logP_min, M_s):
+    sep = 0.5
+    a = 50*sep*u.au  # 20 mas parallax
+    P = np.sqrt(4*np.pi**2*a**3/(const.G*M_s*const.M_sun))
+    expected = _frequency(logP_min, np.log10(P.to(u.day).value), M_s)
+    got = np.exp(func(M_s, 20.0, np.array([sep])))[0]
+    assert np.isclose(got, expected, rtol=2e-3)
+
+
 @pytest.mark.parametrize("func", [lnprior_bound_TP, lnprior_bound_EB])
 @pytest.mark.parametrize("plx", [-0.05, 0.0])
 def test_nonpositive_parallax_is_treated_like_a_missing_one(func, plx):

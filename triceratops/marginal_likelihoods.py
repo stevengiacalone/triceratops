@@ -487,7 +487,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
                 fluxratios_comp/(1-fluxratios_comp)
                 )
             lnprior_companion = lnprior_bound_TP(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -512,7 +512,9 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_TP(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_TP(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -716,7 +718,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
                 fluxratios_comp/(1-fluxratios_comp)
                 )
             lnprior_companion = lnprior_bound_EB(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -741,7 +743,9 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_EB(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_EB(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -1004,7 +1008,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
             # use TESS/Vis band flux ratios
             delta_mags = 2.5*np.log10(fluxratios_comp/(1-fluxratios_comp))
             lnprior_companion = lnprior_bound_TP(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -1029,7 +1033,9 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_TP(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_TP(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)
@@ -1244,7 +1250,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
                 + (fluxratios/(1-fluxratios))
                 )
             lnprior_companion = lnprior_bound_EB(
-                M_s, plx, np.full(delta_mags.shape, 2.2)
+                M_s, plx, np.full(delta_mags.shape, 2.2), masses_comp
                 )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[delta_mags > 0.0] = -np.inf
@@ -1275,7 +1281,9 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             seps = limiting_separation(
                 [np.abs(dm) for dm in delta_mags_list], cc_files
                 )
-            lnprior_companion = lnprior_bound_EB(M_s, plx, seps)
+            lnprior_companion = lnprior_bound_EB(
+                M_s, plx, seps, masses_comp
+                )
             lnprior_companion[lnprior_companion > 0.0] = 0.0
             lnprior_companion[
                 np.any(np.array(delta_mags_list) > 0.0, axis=0)

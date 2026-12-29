@@ -577,7 +577,8 @@ def lnprior_Porb_binary(P_orb: float):
     return lnprior_Porb
 
 
-def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
+def lnprior_bound_TP(M_s: float, plx: float, seps: np.array,
+                     masses_comp: np.array = 0.0):
     """
     Calculates the bound companion rate of the target star,
     assuming the orbital period of the companion is > 2500 days.
@@ -591,6 +592,8 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
                             simulated companion can be ruled out (arcsec).
                             When more than one contrast curve is supplied,
                             this is the tightest constraint across curves.
+        masses_comp (numpy array): Masses of the simulated companions
+                            [Solar masses].
     Returns:
         lnprior_bound (float): The log probability of there being
                                a bound companion.
@@ -601,6 +604,9 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
         plx = 0.1
     d = 1000/plx
     seps = d*seps
+    # orbital period at the maximum separation (Kepler's third law)
+    M_tot = (M_s + masses_comp)*Msun
+    max_Porbs = ((4*pi**2)/(G*M_tot)*(seps*au)**3)**(1/2)/86400
 
     # calculate prior probability for M_s >= 1.0 solar masses
     if M_s >= 1.0:
@@ -609,7 +615,6 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
         f3 = 0.078 - 0.05*np.log10(M_s) + 0.04*(np.log10(M_s))**2
         alpha = 0.018
         dlogP = 0.7
-        max_Porbs = ((4*pi**2)/(G*M_s*Msun)*(seps*au)**3)**(1/2)/86400
 
         t1 = f1
         t2_partial = (
@@ -693,7 +698,6 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
         f3 = 0.078 - 0.05*np.log10(M_s) + 0.04*(np.log10(M_s))**2
         alpha = 0.018
         dlogP = 0.7
-        max_Porbs = ((4*pi**2)/(G*M_s*Msun)*(seps*au)**3)**(1/2)/86400
 
         t1 = f1
         t2_partial = (
@@ -773,7 +777,8 @@ def lnprior_bound_TP(M_s: float, plx: float, seps: np.array):
 
     return lnprior_bound
 
-def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
+def lnprior_bound_EB(M_s: float, plx: float, seps: np.array,
+                     masses_comp: np.array = 0.0):
     """
     Calculates the bound companion rate of the target star for EB
     scenarios. Assumes the period of the tertiary is > 10 days.
@@ -785,6 +790,8 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
                             simulated companion can be ruled out (arcsec).
                             When more than one contrast curve is supplied,
                             this is the tightest constraint across curves.
+        masses_comp (numpy array): Masses of the simulated companions
+                            [Solar masses].
     Returns:
         lnprior_bound (float): The log probability of there being
                                a bound companion.
@@ -795,6 +802,9 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
         plx = 0.1
     d = 1000/plx
     seps = d*seps
+    # orbital period at the maximum separation (Kepler's third law)
+    M_tot = (M_s + masses_comp)*Msun
+    max_Porbs = ((4*pi**2)/(G*M_tot)*(seps*au)**3)**(1/2)/86400
 
     # calculate prior probability for M_s >= 1.0 solar masses
     if M_s >= 1.0:
@@ -803,7 +813,6 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
         f3 = 0.078 - 0.05*np.log10(M_s) + 0.04*(np.log10(M_s))**2
         alpha = 0.018
         dlogP = 0.7
-        max_Porbs = ((4*pi**2)/(G*M_s*Msun)*(seps*au)**3)**(1/2)/86400
 
         # t1 = f1
         t2_partial = (
@@ -887,7 +896,6 @@ def lnprior_bound_EB(M_s: float, plx: float, seps: np.array):
         f3 = 0.078 - 0.05*np.log10(M_s) + 0.04*(np.log10(M_s))**2
         alpha = 0.018
         dlogP = 0.7
-        max_Porbs = ((4*pi**2)/(G*M_s*Msun)*(seps*au)**3)**(1/2)/86400
 
         t1 = f1
         t2_partial = (
