@@ -691,7 +691,7 @@ def save_trilegal(output_url, ID: int):
                 sleep(10)
             elif last.values[0, 0] == "#TRILEGAL normally terminated":
                 break
-        df = read_csv(output_url, delim_whitespace=True)
+        df = read_csv(output_url, sep=r"\s+")
         fname = str(ID) + "_TRILEGAL.csv"
         df.to_csv(fname)
         return fname

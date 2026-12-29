@@ -76,3 +76,14 @@ def test_single_eclipsing_draw():
     del one[1], two[1]
     assert lnL_TP_p(time, flux, 1e-2, *one)[0] == pytest.approx(
         lnL_TP_p(time, flux, 1e-2, *two)[0])
+
+
+def test_save_trilegal(tmp_path, monkeypatch):
+    from triceratops.funcs import save_trilegal
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "output.dat").write_text(
+        "Mact logg logTe [M/H] TESS J H Ks\n0.8 4.5 3.7 0.0 15 14 13 13\n"
+        "#TRILEGAL normally terminated\n"
+        )
+    fname = save_trilegal(str(tmp_path / "output.dat"), 1)
+    assert float(pd.read_csv(fname)["logg"][0]) == 4.5
