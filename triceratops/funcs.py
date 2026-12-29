@@ -733,7 +733,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     magnitudes from the main-sequence (dwarf) sequence of Pecaut &
     Mamajek (2013); metallicity is assumed solar. The TESS magnitude is
     from the Stassun et al. (2019) G-T relation, and J/H/Ks apparent
-    magnitudes from the dwarf sequence at the star's Teff and distance.
+    magnitudes from G and the dwarf-sequence colours at the star's Teff.
 
     Args:
         RA, Dec (float): Target coordinates [deg].
@@ -751,8 +751,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
 
     radius = np.sqrt(field/pi)  # deg; circle with area `field`
     adql = (
-        "SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag, "
-        "parallax, parallax_over_error "
+        "SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag "
         "FROM gaiadr3.gaia_source "
         "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
         "CIRCLE('ICRS', {0}, {1}, {2})) "
@@ -783,8 +782,6 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     Gmag = np.asarray(tbl["phot_g_mean_mag"], dtype=float)
     BPmag = np.asarray(tbl["phot_bp_mean_mag"], dtype=float)
     RPmag = np.asarray(tbl["phot_rp_mean_mag"], dtype=float)
-    plx = np.asarray(tbl["parallax"], dtype=float)
-    plx_snr = np.asarray(tbl["parallax_over_error"], dtype=float)
     Tmag = gaia_to_Tmag(Gmag, BPmag, RPmag)
 
     # sorted (x, y) tables from the dwarf sequence for vectorized interp
@@ -813,13 +810,11 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     JH = np.interp(Teff, tx, ty)
 
     logg = np.log10(G*(mass*Msun)/(rad*Rsun)**2)
-    # distance modulus: parallax when reliable, else photometric (G - M_G)
-    use_plx = np.isfinite(plx) & (plx > 0.0) & (plx_snr > 5.0)
-    dmod = np.where(
-        use_plx,
-        5.0*np.log10(1000.0/np.where(plx > 0.0, plx, np.nan)) - 5.0,
-        Gmag - M_G
-        )
+    # photometric distance modulus. It is only used to turn the observed G
+    # magnitude into J, H, and Ks, so it must cancel in G: with a parallax
+    # distance the apparent magnitudes of giants (treated as dwarfs here)
+    # would be too faint by many magnitudes
+    dmod = Gmag - M_G
 
     good = np.isfinite(Teff) & np.isfinite(mass) & np.isfinite(dmod)
     rows = np.column_stack([
