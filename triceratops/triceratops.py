@@ -415,7 +415,10 @@ class target:
         if np.isscalar(drop_stars):
             drop_stars = [drop_stars]
         drop_stars = [str(s) for s in drop_stars]
-        self.stars = self.stars[~self.stars["ID"].isin(drop_stars)]
+        keep = ~self.stars["ID"].isin(drop_stars).values
+        self.stars = self.stars[keep]
+        # keep the pixel coordinates aligned with the .stars dataframe
+        self.pix_coords = [pix_coord[keep] for pix_coord in self.pix_coords]
         return
 
     def remove_nearby_stars(self):
