@@ -2219,19 +2219,13 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         masses, radii_comp[idxs], Teffs_comp[idxs]
         )
     # calculate EB flux ratios in the TESS band
-    fluxratios_comp_bound = (
-        flux_relation(masses_comp[idxs])
-        / (
-            flux_relation(masses_comp[idxs])
-            + flux_relation(np.array([M_s]))
-            )
+    # (F_EB/F_target = F_comp/F_target * F_EB/F_comp; both members of the
+    # background binary are at the same distance)
+    EB_to_target = (
+        fluxratios_comp[idxs]/(1-fluxratios_comp[idxs])
+        * flux_relation(masses)/flux_relation(masses_comp[idxs])
         )
-    distance_correction = fluxratios_comp[idxs]/fluxratios_comp_bound
-    fluxratios = (
-        flux_relation(masses)
-        / (flux_relation(masses) + flux_relation(np.array([M_s])))
-        * distance_correction
-        )
+    fluxratios = EB_to_target/(1 + EB_to_target)
     # calculate priors for companions
     if contrast_curve_file is None:
         # use TESS/Vis band flux ratios
@@ -2260,22 +2254,12 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
             fluxratios_comp_cc = fluxratios_comp_by_filt.get(
                 cc_filt, fluxratios_comp
                 )[idxs]
-            fluxratios_comp_bound_cc = (
-                flux_relation(masses_comp[idxs], cc_filt)
-                / (
-                    flux_relation(masses_comp[idxs], cc_filt)
-                    + flux_relation(np.array([M_s]), cc_filt)
-                    )
+            EB_to_target_cc = (
+                fluxratios_comp_cc/(1-fluxratios_comp_cc)
+                * flux_relation(masses, cc_filt)
+                / flux_relation(masses_comp[idxs], cc_filt)
                 )
-            distance_correction_cc = (
-                fluxratios_comp_cc/fluxratios_comp_bound_cc
-                )
-            fluxratios_cc = (
-                flux_relation(masses, cc_filt)
-                / (flux_relation(masses, cc_filt)
-                    + flux_relation(np.array([M_s]), cc_filt))
-                * distance_correction_cc
-                )
+            fluxratios_cc = EB_to_target_cc/(1 + EB_to_target_cc)
             delta_mags_list.append(
                 2.5*np.log10(
                     (fluxratios_comp_cc/(1-fluxratios_comp_cc))
