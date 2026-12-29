@@ -65,7 +65,7 @@ def lnZ_TTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -202,7 +202,7 @@ def lnZ_TEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -423,7 +423,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -638,7 +638,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -929,7 +929,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1153,7 +1153,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1466,7 +1466,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1667,7 +1667,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -1942,7 +1942,7 @@ def lnZ_BTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2149,7 +2149,7 @@ def lnZ_BEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2472,7 +2472,7 @@ def lnZ_NTP_unknown(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2662,7 +2662,7 @@ def lnZ_NEB_unknown(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -2940,7 +2940,7 @@ def lnZ_NTP_evolved(time: np.ndarray, flux: np.ndarray, sigma: float,
         res (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
@@ -3078,7 +3078,7 @@ def lnZ_NEB_evolved(time: np.ndarray, flux: np.ndarray, sigma: float,
         res_twin (dict): Best-fit properties and marginal likelihood.
     """
     # sample orbital periods if range is given
-    if type(P_orb) not in [float,int]:
+    if np.ndim(P_orb) > 0:
         P_orb = np.random.uniform(
             low=P_orb[0], high=P_orb[-1], size=N
             )
