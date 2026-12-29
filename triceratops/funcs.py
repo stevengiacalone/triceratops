@@ -496,6 +496,11 @@ def Gauss2D(x, y, mu_x, mu_y, sigma, A):
     return A/(2*np.pi*sigma**2)*np.exp(-exponent)
 
 
+# separation [arcsec] beyond which companions are assumed to be resolved
+# without high-resolution imaging (Brown et al. 2018)
+unresolved_sep = 2.2
+
+
 def file_to_contrast_curve(contrast_curve_file: str):
     """
     Obtains arrays of contrast and separation from a
@@ -530,7 +535,19 @@ def separation_at_contrast(delta_mags: np.array,
         sep (numpy array): Separation beyond which we can rule out
                            the simulated companion (arcsec).
     """
-    sep = np.interp(delta_mags, contrasts, separations)
+    order = np.argsort(separations)
+    separations = np.asarray(separations, dtype=float)[order]
+    # contrast that is reached at this and at all larger separations;
+    # measured curves are not monotonic, but np.interp needs them to be
+    contrasts = np.minimum.accumulate(
+        np.asarray(contrasts, dtype=float)[order][::-1]
+        )[::-1]
+    # companions fainter than the deepest contrast are not ruled out by the
+    # curve at any separation: use the limit adopted without a curve
+    sep = np.interp(
+        delta_mags, contrasts, separations,
+        right=max(separations[-1], unresolved_sep)
+        )
     return sep
 
 
