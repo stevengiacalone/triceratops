@@ -721,7 +721,7 @@ def gaia_to_Tmag(G, BP, RP):
 
 def query_gaia_background(RA: float, Dec: float, ID: int,
                           field: float = 0.1, mag_limit: float = 21.0,
-                          verbose: int = 1):
+                          verbose: int = 1, Tmag: float = None):
     """
     Queries Gaia DR3 for the field-star population toward (RA, Dec), for
     use in the blended-star scenarios (DTP/DEB/BTP/BEB and their twins)
@@ -741,6 +741,8 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
         field (float): Solid angle of the queried field [deg^2].
         mag_limit (float): Faint Gaia G magnitude limit.
         verbose (int): 1 to print progress, 0 to print nothing.
+        Tmag (float): TESS magnitude of the target. If given, the Gaia
+            source that is the target itself is left out.
     Returns:
         fname (str or None): Path to a CSV with the columns that
             trilegal_results() reads (Mact, logg, logTe, [M/H], TESS,
@@ -751,7 +753,8 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
 
     radius = np.sqrt(field/pi)  # deg; circle with area `field`
     adql = (
-        "SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag "
+        "SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag, "
+        "ra, dec, pmra, pmdec "
         "FROM gaiadr3.gaia_source "
         "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
         "CIRCLE('ICRS', {0}, {1}, {2})) "
@@ -782,7 +785,7 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     Gmag = np.asarray(tbl["phot_g_mean_mag"], dtype=float)
     BPmag = np.asarray(tbl["phot_bp_mean_mag"], dtype=float)
     RPmag = np.asarray(tbl["phot_rp_mean_mag"], dtype=float)
-    Tmag = gaia_to_Tmag(Gmag, BPmag, RPmag)
+    gaia_Tmag = gaia_to_Tmag(Gmag, BPmag, RPmag)
 
     # sorted (x, y) tables from the dwarf sequence for vectorized interp
     def seq_table(xcol, ycol):
@@ -817,9 +820,27 @@ def query_gaia_background(RA: float, Dec: float, ID: int,
     dmod = Gmag - M_G
 
     good = np.isfinite(Teff) & np.isfinite(mass) & np.isfinite(dmod)
+    if Tmag is not None:
+        # the target is also a Gaia source: identify it by position (moved
+        # from epoch 2016.0 to the J2000 epoch of the TIC) and brightness
+        pmra = np.nan_to_num(
+            np.asarray(np.ma.filled(tbl["pmra"], np.nan), dtype=float)
+            )
+        pmdec = np.nan_to_num(
+            np.asarray(np.ma.filled(tbl["pmdec"], np.nan), dtype=float)
+            )
+        ra_vals = np.asarray(np.ma.filled(tbl["ra"], np.nan), dtype=float)
+        dec_vals = np.asarray(np.ma.filled(tbl["dec"], np.nan), dtype=float)
+        dra = (ra_vals - RA + 180) % 360 - 180
+        dx = dra*np.cos(Dec*pi/180)*3600 - 16.0*pmra/1000
+        dy = (dec_vals - Dec)*3600 - 16.0*pmdec/1000
+        sep = np.hypot(dx, dy)
+        sep[~(np.abs(gaia_Tmag - Tmag) < 1.0)] = np.inf
+        if np.min(sep) < 3.0:
+            good[np.argmin(sep)] = False
     rows = np.column_stack([
         mass[good], logg[good], np.log10(Teff[good]),
-        np.zeros(np.sum(good)), Tmag[good],
+        np.zeros(np.sum(good)), gaia_Tmag[good],
         (M_J + dmod)[good], (M_J - JH + dmod)[good], (M_Ks + dmod)[good],
         ])
 

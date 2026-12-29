@@ -153,7 +153,8 @@ class target:
                 stars["ra"].values[0],
                 stars["dec"].values[0],
                 ID,
-                verbose=0
+                verbose=0,
+                Tmag=stars["Tmag"].values[0]
                 )
         else:
             self.trilegal_url = query_TRILEGAL(
