@@ -1511,7 +1511,7 @@ def lnZ_DTP(time: np.ndarray, flux: np.ndarray, sigma: float,
     fluxratios_comp = 10**(delta_mags/2.5) / (1 + 10**(delta_mags/2.5))
     N_comp = Tmags_comp.shape[0]
     # draw random sample of background stars
-    idxs = np.random.randint(0, N_comp-1, N)
+    idxs = np.random.randint(0, N_comp, N)
 
     # calculate priors for companions
     if contrast_curve_file is None:
@@ -1728,7 +1728,7 @@ def lnZ_DEB(time: np.ndarray, flux: np.ndarray, sigma: float,
     fluxratios_comp = 10**(delta_mags/2.5) / (1 + 10**(delta_mags/2.5))
     N_comp = Tmags_comp.shape[0]
     # draw random sample of background stars
-    idxs = np.random.randint(0, N_comp-1, N)
+    idxs = np.random.randint(0, N_comp, N)
 
     # calculate priors for companions
     if contrast_curve_file is None:

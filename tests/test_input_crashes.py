@@ -39,3 +39,27 @@ def test_molusc_file(tmp_path):
                   N=1000, parallel=True, nsamples=1,
                   molusc_file=str(fname))["lnZ"]
     assert np.isfinite(lnZ)
+
+
+def _background(tmp_path, n):
+    fname = tmp_path / "background.csv"
+    pd.DataFrame({
+        "Mact": np.full(n, 0.8), "logg": 4.5, "logTe": 3.7, "[M/H]": 0.0,
+        "TESS": np.linspace(12, 13, n), "J": 12.0, "H": 12.0, "Ks": 12.0,
+        }).to_csv(fname, index=False)
+    return str(fname)
+
+
+@pytest.mark.heavy
+def test_all_field_stars_are_drawn(tmp_path):
+    from triceratops.marginal_likelihoods import lnZ_DEB, lnZ_DTP
+    for func in (lnZ_DTP, lnZ_DEB):
+        for n in (1, 2):
+            np.random.seed(0)
+            res = func(
+                time, flux, 1e-3, 3.0, 1.0, 1.0, 5700.0, 0.0, 10.0, 9.0, 9.0,
+                9.0, _background(tmp_path, n), N=20000, parallel=True,
+                nsamples=1
+                )
+            res = res[0] if isinstance(res, tuple) else res
+            assert len(np.unique(res["fluxratio_comp"])) == n
