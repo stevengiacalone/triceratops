@@ -63,3 +63,16 @@ def test_all_field_stars_are_drawn(tmp_path):
                 )
             res = res[0] if isinstance(res, tuple) else res
             assert len(np.unique(res["fluxratio_comp"])) == n
+
+
+@pytest.mark.heavy
+def test_single_eclipsing_draw():
+    from triceratops.likelihoods import Rsun, lnL_EB_p, lnL_TP_p
+    params = [0.3, 0.001, 3.0, 89.0, 10*Rsun, 1.0, 0.4, 0.2, 0.0, 0.0, 0.0]
+    one = [np.full(1, p) for p in params]
+    two = [np.full(2, p) for p in params]
+    assert lnL_EB_p(time, flux, 1e-2, *one)[0] == pytest.approx(
+        lnL_EB_p(time, flux, 1e-2, *two)[0])
+    del one[1], two[1]
+    assert lnL_TP_p(time, flux, 1e-2, *one)[0] == pytest.approx(
+        lnL_TP_p(time, flux, 1e-2, *two)[0])
