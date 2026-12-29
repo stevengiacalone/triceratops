@@ -25,3 +25,17 @@ def test_hot_target():
         parallel=True, nsamples=1
         )
     assert np.isfinite(res["lnZ"]) and np.isfinite(res_twin["lnZ"])
+
+
+@pytest.mark.heavy
+def test_molusc_file(tmp_path):
+    from triceratops.marginal_likelihoods import lnZ_PTP
+    fname = tmp_path / "molusc.csv"
+    pd.DataFrame({
+        "semi-major axis(AU)": np.full(500, 50.0), "eccentricity": 0.0,
+        "mass ratio": np.linspace(0.05, 1, 500),
+        }).to_csv(fname)
+    lnZ = lnZ_PTP(time, flux, 1e-3, 3.0, 1.0, 1.0, 5700.0, 0.0, 10.0,
+                  N=1000, parallel=True, nsamples=1,
+                  molusc_file=str(fname))["lnZ"]
+    assert np.isfinite(lnZ)

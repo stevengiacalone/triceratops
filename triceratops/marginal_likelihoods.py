@@ -464,7 +464,7 @@ def lnZ_PTP(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -682,7 +682,7 @@ def lnZ_PEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -946,7 +946,7 @@ def lnZ_STP(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))
 
@@ -1174,7 +1174,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
         molusc_a = molusc_df["semi-major axis(AU)"].values
         molusc_e = molusc_df["eccentricity"].values
         molusc_df2 = molusc_df[molusc_a*(1-molusc_e) > 10]
-        qs_comp = molusc_df2["mass ratio"].values
+        qs_comp = np.array(molusc_df2["mass ratio"], dtype=float)
         qs_comp[qs_comp < 0.1/M_s] = 0.1/M_s
         qs_comp = np.pad(qs_comp, (0, N - len(qs_comp)))   
 
