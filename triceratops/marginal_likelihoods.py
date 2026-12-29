@@ -1218,7 +1218,7 @@ def lnZ_SEB(time: np.ndarray, flux: np.ndarray, sigma: float,
     rounded_loggs_comp[rounded_loggs_comp > 5.0] = 5.0
     rounded_Teffs_comp = np.round(Teffs_comp/250) * 250
     rounded_Teffs_comp[rounded_Teffs_comp < 3500] = 3500
-    rounded_Teffs_comp[rounded_Teffs_comp > 13000] = 13000
+    rounded_Teffs_comp[rounded_Teffs_comp > 10000] = 10000
     u1s_comp, u2s_comp = np.zeros(N), np.zeros(N)
     for i, (comp_Teff, comp_logg) in enumerate(
             zip(rounded_Teffs_comp, rounded_loggs_comp)
